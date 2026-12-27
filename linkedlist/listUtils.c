@@ -141,26 +141,11 @@ void buildList(LinkedList *myList, int total, FILE *fin, void *(*buildData)(FILE
  * builds the list in reverse
  */
 void buildHistory(LinkedList *myList, int total, FILE *fin, void *(*buildData)(FILE *in)) {
-
-    if (myList == NULL || total <= 0)
-        exit(-99);
-
-    Node *curr = NULL;
-    while (curr == NULL)
-        curr = buildNode(fin, buildData);
-
-    myList->size++;
-    int i;
-    for (i = 1; i < total; i++) {
-        while (curr->prev == NULL)
-            curr->prev = buildNode(fin, buildData);
-        curr->prev->next = curr;
-        curr->prev->prev = NULL;
-        curr = curr->prev;
-        myList->size++;
+    if (myList == NULL || total <= 0 || fin == NULL) return;
+    while (!feof(fin) && !ferror(fin)) {
+        Node *node = buildNode(fin, buildData);
+        if (node) addFirst(myList, node);
     }
-    curr->prev = myList->head;
-    myList->head->next = curr;
 }
 
 void writeHistory(LinkedList *list) { // builds the list backwards (like in ubuntu)
@@ -172,6 +157,7 @@ void writeHistory(LinkedList *list) { // builds the list backwards (like in ubun
         history *s_hist;
 
         FILE *fp = fopen(MSSHHISTLOC, "w");
+        if (!fp) { perror("history"); return; }
         Node node_curr;
         node_curr = *list->head;
 
@@ -181,7 +167,7 @@ void writeHistory(LinkedList *list) { // builds the list backwards (like in ubun
 
         do {
 
-            int counter, i;
+            int counter;
 
             s_hist = (history *) node_curr.data;
 
@@ -195,5 +181,6 @@ void writeHistory(LinkedList *list) { // builds the list backwards (like in ubun
         fclose(fp);
     }
 }
+
 
 

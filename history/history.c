@@ -8,6 +8,9 @@
 #include "history.h"
 #include "../linkedlist/genericData.h"
 
+int HISTCOUNT, HISTFILECOUNT, PATH_SET;
+char PATH[MAX], DIR[MAX], STARTPATH[MAX], MSSHHISTLOC[MAX];
+
 /**
  * @brief The builds the history data structure
  *
@@ -114,8 +117,7 @@ int histcount(FILE *fin) {
 void *readFile_History(FILE *fin) {
 
     char string_buffer[MAX];
-    fgets(string_buffer, MAX, fin);
-    void *node;
+    if (!fgets(string_buffer, MAX, fin)) return NULL;
     char **argv;
     int argc;
     strip(string_buffer);
@@ -123,5 +125,7 @@ void *readFile_History(FILE *fin) {
         argc = makeargs(string_buffer, &argv);
     else
         return NULL;
+    if (argc <= 0) { clean(argc, argv); return NULL; }
     return buildType_Args(argc, argv);
 }
+

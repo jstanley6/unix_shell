@@ -20,13 +20,13 @@
 #define D_HISTCOUNT 100
 #define D_HISTFILECOUNT 1000
 
-int HISTCOUNT;
-int HISTFILECOUNT;
-int PATH_SET;
-char PATH[MAX];
-char DIR[MAX];
-char STARTPATH[MAX];
-char MSSHHISTLOC[MAX];
+extern int HISTCOUNT;
+extern int HISTFILECOUNT;
+extern int PATH_SET;
+extern char PATH[MAX];
+extern char DIR[MAX];
+extern char STARTPATH[MAX];
+extern char MSSHHISTLOC[MAX];
 
 /**
  * @brief The history data structure.
@@ -62,4 +62,5 @@ void *readFile_History(FILE *fin);
 
 
 #endif
+
 

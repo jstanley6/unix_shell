@@ -62,122 +62,54 @@ char **parsePostPipe(char *s, int *postCount) {
     return postPipe;
 }
 
+static void wait_child(pid_t child) {
+    while (waitpid(child, NULL, 0) < 0 && errno == EINTR) {}
+}
+
+static void launch(char **args) {
+    execvp(args[0], args);
+    perror(args[0]);
+    _exit(127);
+}
+
+static void run_pipeline(char **pre, char **post, const char *file) {
+    if (!pre || !post || !pre[0] || !post[0]) {
+        fprintf(stderr, "mssh: pipe requires two commands\n"); return;
+    }
+    int fd[2];
+    if (pipe(fd) < 0) { perror("pipe"); return; }
+    pid_t left = fork();
+    if (left < 0) { perror("fork"); close(fd[0]); close(fd[1]); return; }
+    if (left == 0) {
+        close(fd[0]);
+        if (dup2(fd[1], STDOUT_FILENO) < 0) { perror("dup2"); _exit(126); }
+        close(fd[1]);
+        launch(pre);
+    }
+    pid_t right = fork();
+    if (right == 0) {
+        close(fd[1]);
+        if (dup2(fd[0], STDIN_FILENO) < 0) { perror("dup2"); _exit(126); }
+        close(fd[0]);
+        if (file) {
+            int out = open(file, O_WRONLY | O_CREAT | O_TRUNC, 0600);
+            if (out < 0) { perror(file); _exit(126); }
+            if (dup2(out, STDOUT_FILENO) < 0) { perror("dup2"); _exit(126); }
+            close(out);
+        }
+        launch(post);
+    }
+    close(fd[0]);
+    close(fd[1]);
+    if (right < 0) perror("fork");
+    wait_child(left);
+    if (right > 0) wait_child(right);
+}
+
 void pipeIt(char **prePipe, char **postPipe) {
-
-    if (prePipe == NULL || postPipe == NULL)
-        exit(-99);
-
-    pid_t pid;
-    int status;
-    pid = fork();
-
-
-    if (pid == 0) { // in child
-
-        pid_t pid2;
-        int fd[2];
-
-        if (pipe(fd) < 0) {
-            printf("Pipe Failure\n");
-            exit(-1);
-        }
-
-        pid2 = fork();
-        if (pid2 == 0) { // in grandchild
-
-            char cwd[MAX];
-            getcwd(cwd, MAX);
-            if (strcmp(cwd, DIR) != 0)
-                chdir(DIR);
-
-            int save_stdout = dup(1); // to restore for displaying error
-            close(fd[0]);
-            dup2(fd[1], 1);
-            close(fd[1]);
-            if (execvp(*prePipe, prePipe) < 0) {
-                dup2(save_stdout, 1); // restore the stdout
-                printf("%s: command not found\n", *prePipe);
-
-            }
-            exit(errno);
-        }
-        else { // in child
-            waitpid(pid2, &status, 0);
-            close(fd[1]);
-            close(0);
-            dup(fd[0]);
-            close(fd[0]);
-
-            if (execvp(*postPipe, postPipe) < 0)
-                printf("%s: command not found\n", *postPipe);
-            exit(errno);
-        }
-    }
-
-    else { // in first parent
-        waitpid(pid, &status, 0);
-
-    }
+    run_pipeline(prePipe, postPipe, NULL);
 }
 
 void pipeItToFile(char **prePipe, char **postPipe, char *fname) {
-
-    // int save_stdout = dup(1);
-    int nfp = 1;
-    if(fname != NULL){
-        nfp = open(fname, O_WRONLY|O_CREAT);
-    }
-
-    if (prePipe == NULL || postPipe == NULL)
-        exit(-99);
-
-    pid_t pid;
-    int status;
-    pid = fork();
-    int fd[2];
-
-    if (pid == 0) { // in child
-
-        pid_t pid2;
-
-        if (pipe(fd) < 0) {
-            printf("Pipe Failure\n");
-            exit(-1);
-        }
-
-        pid2 = fork();
-        if (pid2 == 0) { // in grandchild
-
-            chdir(DIR);
-            int save_stdout = dup(1); // to restore for displaying error
-            close(fd[0]);
-            dup2(fd[1], 1);
-            close(fd[1]);
-
-            if (execvp(*prePipe, prePipe) < 0) {
-                dup2(save_stdout, 1); // restore the stdout
-                printf("%s: command not found\n", *prePipe);
-            }
-            exit(errno);
-        }
-        else { // in child
-
-            waitpid(pid2, &status, 0);
-            close(fd[1]);
-            close(0);
-            dup(fd[0]);
-            close(fd[0]);
-
-            if (execvp(*postPipe, postPipe) < 0) {
-                printf("%s: command not found\n", *postPipe);
-            }
-
-            dup2(2, 1); // restore the stdout
-            close(nfp);
-            exit(errno);
-        }
-    }
-
-    else // in first parent
-        waitpid(pid, &status, 0);
+    run_pipeline(prePipe, postPipe, fname);
 }

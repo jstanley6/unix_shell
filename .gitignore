@@ -1,0 +1,5 @@
+/mssh
+/build/
+*.o
+.msshrc_history
+out.txt

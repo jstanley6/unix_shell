@@ -1,49 +1,57 @@
-# Unix Shell
-Unix Shell - Programmed in C
+# Unix Shell (mssh)
 
-<p>
-Executable framework for a Linux shell programmed in C on a x64amd processor running Ubuntu. </br>
-The command prompt is similar to unix allowing the user to execute any Linux command.
-</p>
-<p>
-<ul>
-<li>User is promted with "command?:".</li>
-<li>the shell will exit when the “exit” command is issued.</li>
-<li>the shell is bash-syntax compatible.</li>
-</ul>
-Shell function and information:
-<ul>
-<li>Handles basic commands, such as ls -l, pwd, and others.</li>
-<li>Handles a single pipe such as (ls -l | wc -w)</li>
-<li>mssh shell read input from a file called .msshrc and executes each line in this file as a
-command. This makes the .msshrc file a batch file. (BASH reads from .bashrc)</li>
-<li>Implemented aliasing, i.e. define an alias and undefine it.</li>
-<li>The .msshrc should be able to have predefined aliases. For example, it would contain
-alias LA=”ls -a"</li>
-<li>Implemented path extension feature, e.g., PATH=$PATH:/data/myprogs. Typically, this is
-executed when you log in, which means that it would be in the .msshrc file.</li>
-<li>Implemented a "history" mechanism which will allow to scroll though the last N shell commands
-where N=HISTORYCOUNT is an environment variable in .msshrc. In .msshrc (if it exists) will
-be at least two environment variables HISTCOUNT and HISTFILECOUNT. If .msshrc does not
-exist, the HISTCOUNT will be 100 and HISTFILECOUNT will be 1000 by default. The history is stored in a file called
-.msshrc_history.</li>
-<li>Implemented CD (change directory) command</li>
-</ul>
-<p>
-GENERAL FLOW</br>
-• The program starts up and checks for:</br>
-o .msshrc – if it exists reads in the variables – file format is below – doesn’t exist then</br>
-default HISTCOUNT and HISTFILECOUNT are used</br>
-o .mssh_history is loaded if it exists</br>
-o prompt is displayed</br>
-o each command is handled appropriately</br>
-o upon exit .mssh_history is written from the executed commands</br>
-.msshrc file format – if exists (guaranteed to have HISTCOUNT and HISTFILECOUNT</br>
-HISTCOUNT=value</br>
-HISTFILECOUNT=value</br>
-Alias1</br>
-Alias2</br>
-…</br>
-AliasN</br></br>
-PATH=$PATH:/data/myprogs</br>
-</p>
+A small educational Unix-style command shell written in C. The project demonstrates process creation, command parsing, pipelines, aliases, linked-list data structures, and persistent command history.
+
+## Build and run
+
+Requirements: Linux or a comparable POSIX environment, a C compiler, Make, and Python 3 for tests. On Windows, use WSL.
+
+```sh
+make
+./mssh
+```
+
+Examples:
+
+```text
+echo hello
+printf abc | wc -c
+cd ..
+history
+!!
+alias hi='echo hello'
+hi
+unalias hi
+exit
+```
+
+The build compiles the checked-in C source directly. Old object files in repository history are not required. CMake is also configured for a source-only build, although the CMake path has not been executed in the current test environment.
+
+## Verify
+
+```sh
+make test
+```
+
+The Python smoke suite runs commands in temporary working directories and verifies 17 scenarios, including EOF, blank and long input, external commands, history retention and replay, aliases, changing directories, large concurrent pipelines, malformed pipes, configuration parsing, and PATH changes.
+
+The GCC build with `-Wall -Wextra` is clean. The 17 tests also pass with AddressSanitizer and UndefinedBehaviorSanitizer enabled. LeakSanitizer could not run under the verification environment's tracing restrictions, so leak testing is not claimed.
+
+## Configuration
+
+Optional `.msshrc` in the startup directory:
+
+```text
+HISTCOUNT=100
+HISTFILECOUNT=1000
+PATH=$PATH:/usr/local/bin
+alias hi='echo hello'
+```
+
+History is persisted in `.msshrc_history` in the startup directory. Avoid entering secrets; the history is plain text. Use an isolated working directory for experimentation.
+
+## Scope and limitations
+
+This is a coursework-era educational shell, not a replacement for Bash or a production shell. Input is bounded to 99 characters; one pipeline is supported. Full shell quoting, expansion, redirection, job control, signal handling, and POSIX conformance are outside the tested scope. Existing source credits are preserved. Before redistributing, confirm applicable coursework/team ownership and licensing.
+
+The restoration focuses on reproducible builds, basic command correctness, and automated regression coverage.

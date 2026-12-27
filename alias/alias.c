@@ -32,7 +32,8 @@ void getAliasCommand(char *s, LinkedList *aliasList) {
             Alias *nextAlias = (Alias *) thisNode->next->data; //  initialize an Alias pointer to the next Node's data
 
             if (strcmp(nextAlias->alias_name, s) == 0) {
-                strcpy(s, nextAlias->command);
+                if (nextAlias->command && strlen(nextAlias->command) < MAX)
+                    strcpy(s, nextAlias->command);
                 return;
             }
             thisNode = thisNode->next;
@@ -112,6 +113,7 @@ int checkFor_alias(char *inputString, char **alias, char **command) {
         if (strcmp(rp, "") == 0)
             return 3;
         tokens[0] = strtok_r(s_ptr, " ", &rp); // get the alias name
+        if (!tokens[0]) return 3;
         if (strcmp(tokens[0], "-a") == 0)
             return 4;
         *alias = calloc(strlen(tokens[0]) + 1, sizeof(char));
@@ -158,3 +160,4 @@ void clean_alias(void *removedata) {
     s_alias = NULL;
     removedata = NULL;
 }
+
