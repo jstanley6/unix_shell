@@ -1,10 +1,8 @@
 name: Linux regression
 
 on:
-  push:
-    branches: [master]
-  pull_request:
-    branches: [master]
+  # Manual runs until hosted Actions access is restored. Local validation remains required.
+  workflow_dispatch:
 
 permissions:
   contents: read
