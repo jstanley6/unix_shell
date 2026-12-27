@@ -2,6 +2,12 @@
 
 A small educational Unix-style command shell written in C. The project demonstrates process creation, command parsing, pipelines, aliases, linked-list data structures, and persistent command history.
 
+## Original project and attribution
+
+This repository is a fork of **Josh's [kelvinzero/unix_shell](https://github.com/kelvinzero/unix_shell)** project. Credit for the original implementation belongs to Josh and the original contributors, as reflected in the upstream repository and preserved history. This fork is maintained by Jason Stanley; its later restoration focuses on source-only builds, bug fixes, regression tests, and documentation. It is not presented as Jason's original shell implementation.
+
+The upstream repository and its contributors remain credited. No license or redistribution rights are asserted on their behalf.
+
 ## Build and run
 
 Requirements: Linux or a comparable POSIX environment, a C compiler, Make, and Python 3 for tests. On Windows, use WSL.
