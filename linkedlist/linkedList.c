@@ -112,10 +112,7 @@ int removeItem(LinkedList *theList, Node *nn, void (*removeData)(void *), int (*
     if (theList == NULL || nn == NULL) {
         exit(-99);
     }
-    else if (theList->size == 0) {
-        return FALSE;
-    }
-    else {
+    else if (theList->size > 0) {
         Node *curr = theList->head;
         Node *remove;
 
@@ -135,7 +132,7 @@ int removeItem(LinkedList *theList, Node *nn, void (*removeData)(void *), int (*
                 remove = NULL;
             }
             curr = curr->next;
-        } while (!found && curr->next != NULL && curr != NULL);
+        } while (!found && curr != NULL && curr->next != NULL);
     }
     // clean up the passed in node //
     if (nn->data != NULL) {
@@ -242,7 +239,6 @@ void printList(const LinkedList *theList, void (*convertData)(void *)) {
 void printHistory(const LinkedList *theList, int count, void (*convertData)(void *)) {
 
     int cmd_num = 1;
-    int start;
     if (theList == NULL || theList->size == 0)
         return;
     else {
@@ -280,22 +276,7 @@ void *getItem(const LinkedList *theList, int num) {
 }
 
 void emptyList(LinkedList *theList, void (*removeData)(void *)) {
-
-    if (theList != NULL && theList->size > 0) {
-
-        Node *curr = theList->head->next;
-
-        // free the rest of the nodes and their data //
-        while (curr->next != NULL) {
-            curr = curr->next;
-            if (curr->prev->data != NULL)
-                removeData(curr->prev->data);
-            free(curr->prev);
-            curr->prev = NULL;
-        }
-        // free the last node //
-        removeData(curr->data);
-        free(curr);
-        theList->size = 0;
-    }
+    if (theList != NULL)
+        while (theList->size > 0)
+            removeFirst(theList, removeData);
 }
