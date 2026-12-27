@@ -1,0 +1,26 @@
+name: Linux regression
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build with warnings treated as errors
+        run: make clean && make CFLAGS="-std=gnu11 -O2 -Wall -Wextra -Werror"
+      - name: Run isolated smoke suite
+        run: make test
+      - name: Build and test with address and undefined behavior sanitizers
+        run: |
+          make clean
+          make CFLAGS="-std=gnu11 -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-omit-frame-pointer -fno-pie" LDFLAGS="-fsanitize=address,undefined -no-pie"
+          ASAN_OPTIONS=detect_leaks=0 UBSAN_OPTIONS=halt_on_error=1 make test
